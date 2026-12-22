@@ -2,3 +2,6 @@ node_modules/
 dist/
 .env
 readme.md
+documents/
+output/
+src/context/applicationContext.json

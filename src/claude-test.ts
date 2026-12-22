@@ -6,6 +6,7 @@ import { askClaude } from "./services/claudeClient.js";
 import { buildTestCasePrompt } from "./prompts/testCasePrompt.js";
 import { testCasesResponseSchema } from "./schemas/testCaseSchema.js";
 import { exportTestCasesToExcel } from "./services/excelService.js";
+import { loadApplicationContext } from "./services/contextService.js";
 
 async function testClaude() {
   const rl = createInterface({ input, output });
@@ -24,14 +25,25 @@ async function testClaude() {
       throw new Error("Requirement cannot be empty.");
     }
 
+    // Step 2: Load application context
+    const context = await loadApplicationContext();
+
+    const applicationContext = context.documents
+      .map(document => document.content)
+  .join("\n\n");
     // Step 2: Build Claude prompt
-    const prompt = buildTestCasePrompt(requirement);
+    const prompt = buildTestCasePrompt(
+    requirement,
+    applicationContext
+);
 
     // Step 3: Generate test cases
     console.log("\nGenerating test cases...");
 
     const answer = await askClaude(prompt);
-
+    console.log("\n========== RAW CLAUDE RESPONSE ==========");
+console.log(answer);
+console.log("=========================================");
     // Step 4: Parse JSON
     const result: unknown = JSON.parse(answer);
 

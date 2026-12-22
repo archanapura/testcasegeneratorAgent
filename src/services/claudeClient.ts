@@ -7,7 +7,6 @@ const anthropic = new Anthropic({
 });
 
 export async function askClaude(prompt: string): Promise<string> {
-
   const response = await anthropic.messages.create({
     model: "claude-sonnet-5-5",
     max_tokens: 8192,
@@ -19,10 +18,18 @@ export async function askClaude(prompt: string): Promise<string> {
     ],
   });
 
+  console.log("\nClaude stop reason:", response.stop_reason);
+
   const answer = response.content
-    .filter(block => block.type === "text")
-    .map(block => block.text)
+    .filter((block) => block.type === "text")
+    .map((block) => block.text)
     .join("\n");
+
+  if (response.stop_reason === "max_tokens") {
+    throw new Error(
+      "Claude response was truncated because it reached the maximum token limit."
+    );
+  }
 
   return answer;
 }
